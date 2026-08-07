@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinTrack AI — Your Money, Understood</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css">
+
+    <link rel="stylesheet" href="../styles/dashboard.css">
+</head>
+<body>
+
+  <div class="video-background">
+      <video loop muted playsinline class="bg-video">
+          <source src="../assets/A_detailed_cinematic_tracking.mp4" type="video/mp4">
+          Your browser does not support the video tag.
+      </video>
+      <div class="video-overlay"></div>
+  </div>
+
+  <div id="app" class="app-shell">
+
+      <aside class="sidebar" id="sidebar">
+          <div class="sidebar-brand">
+              <div class="brand-mark small"><i class="bi bi-graph-up-arrow"></i></div>
+              <span>FinTrack</span>
+          </div>
+
+          <nav class="sidebar-nav" id="sidebarNav">
+              <a href="#" class="nav-link-item active" data-target="view-dashboard"><i class="bi bi-grid-1x2-fill"></i><span>Dashboard</span></a>
+              <a href="#" class="nav-link-item" data-target="view-expenses"><i class="bi bi-receipt"></i><span>Expenses</span></a>
+              <a href="#" class="nav-link-item" data-target="view-budget"><i class="bi bi-pie-chart-fill"></i><span>Budget Planner</span></a>
+              <a href="#" class="nav-link-item" data-target="view-goals"><i class="bi bi-flag-fill"></i><span>Goals</span></a>
+              <a href="#" class="nav-link-item" data-target="view-advisor"><i class="bi bi-stars"></i><span>AI Advisor</span></a>
+              <a href="#" class="nav-link-item" data-target="view-settings"><i class="bi bi-person-gear"></i><span>Profile & Settings</span></a>
+          </nav>
+
+          <div class="sidebar-footer">
+              <button id="themeToggle" class="theme-toggle" type="button">
+                  <i class="bi bi-moon-stars-fill"></i>
+                  <i class="bi bi-sun-fill"></i>
+                  <span class="toggle-thumb"></span>
+              </button>
+          </div>
+      </aside>
+
+      <div class="mobile-topbar d-lg-none w-100 position-fixed">
+          <button id="mobileMenuBtn" class="icon-btn"><i class="bi bi-list"></i></button>
+          <div class="mobile-brand"><i class="bi bi-graph-up-arrow"></i> FinTrack AI</div>
+          <button id="themeToggleMobile" class="icon-btn"><i class="bi bi-moon-stars-fill"></i></button>
+      </div>
+      <div id="sidebarOverlay" class="sidebar-overlay"></div>
+
+      <main class="main-content">
+
+          <section id="view-dashboard" class="view active">
+              <div class="view-header">
+                  <div>
+                      <p class="eyebrow">Overview</p>
+                      <h1>Welcome back, <span id="dashUserName">friend</span> <span class="wave">👋</span></h1>
+                      <p class="subtitle">Here's where your money stands this month.</p>
+                  </div>
+                  <!-- <button class="btn btn-primary-glow" id="quickAddExpenseBtn"><i class="bi bi-plus-lg"></i> Add expense</button> -->
+                  <div>
+                    <input type="month" id="monthPicker" class="form-control glass-input">
+                  </div>
+              </div>
+
+              <div class="row g-4">
+                  <div class="col-xl-4">
+                      <div class="glass-card health-card h-100">
+                          <p class="card-eyebrow">Financial Health Score</p>
+                          <div class="orbit-wrap">
+                              <svg viewBox="0 0 200 200" class="orbit-svg">
+                                  <circle cx="100" cy="100" r="84" class="orbit-track"></circle>
+                                  <circle cx="100" cy="100" r="84" class="orbit-progress" id="healthArc"></circle>
+                              </svg>
+                              <div class="orbit-center">
+                                  <span id="healthScoreNum">0</span>
+                                  <small>/ 100</small>
+                              </div>
+                              <div class="orbit-dot" id="orbitDot"></div>
+                          </div>
+                          <p class="health-verdict" id="healthVerdict">Calculating…</p>
+                          <ul class="health-breakdown" id="healthBreakdown"></ul>
+                      </div>
+                  </div>
+
+                  <div class="col-xl-8">
+                      <div class="row g-4">
+                          <div class="col-sm-6">
+                              <div class="glass-card stat-card stat-income">
+                                  <div class="stat-icon"><i class="bi bi-arrow-down-left-circle-fill"></i></div>
+                                  <p class="card-eyebrow">Monthly Income</p>
+                                  <h3 class="stat-value" id="statIncome">₹0</h3>
+                                  <p class="stat-note">Set in your profile</p>
+                              </div>
+                          </div>
+                          <div class="col-sm-6">
+                              <div class="glass-card stat-card stat-expense">
+                                  <div class="stat-icon"><i class="bi bi-arrow-up-right-circle-fill"></i></div>
+                                  <p class="card-eyebrow">This Month's Expenses</p>
+                                  <h3 class="stat-value" id="statExpense">₹0</h3>
+                                  <p class="stat-note" id="statExpenseNote">No expenses logged yet</p>
+                              </div>
+                          </div>
+                          <div class="col-sm-6">
+                              <div class="glass-card stat-card stat-savings">
+                                  <div class="stat-icon"><i class="bi bi-piggy-bank-fill"></i></div>
+                                  <p class="card-eyebrow">Estimated Savings</p>
+                                  <h3 class="stat-value" id="statSavings">₹0</h3>
+                                  <p class="stat-note" id="statSavingsNote">Income minus expenses</p>
+                              </div>
+                          </div>
+                          <div class="col-sm-6">
+                              <div class="glass-card stat-card stat-invest">
+                                  <div class="stat-icon"><i class="bi bi-graph-up-arrow"></i></div>
+                                  <p class="card-eyebrow">Suggested Investment</p>
+                                  <h3 class="stat-value" id="statInvest">₹0</h3>
+                                  <p class="stat-note" id="statInvestNote">Based on your risk level</p>
+                              </div>
+                          </div>
+                      </div>
+                  </div>
+              </div>
+          </section>
+
+          <section id="view-expenses" class="view">
+              <div class="view-header">
+                  <div>
+                      <p class="eyebrow">Track</p>
+                      <h1>Expenses</h1>
+                      <p class="subtitle">Every rupee, logged and categorized.</p>
+                  </div>
+                  <button class="btn btn-primary-glow" id="openExpenseModalBtn"><i class="bi bi-plus-lg"></i> Add expense</button>
+              </div>
+
+              <div class="glass-card filter-bar">
+                  <div class="row g-3 align-items-end">
+                      <div class="col-sm-4">
+                          <label class="form-label small-label">Filter by category</label>
+                          <select class="form-select glass-input" id="filterCategory">
+                              <option value="all">All categories</option>
+                          </select>
+                      </div>
+                      <div class="col-sm-4">
+                          <label class="form-label small-label">Sort by</label>
+                          <select class="form-select glass-input" id="sortExpenses">
+                              <option value="date-desc">Newest first</option>
+                              <option value="date-asc">Oldest first</option>
+                              <option value="amount-desc">Highest amount</option>
+                              <option value="amount-asc">Lowest amount</option>
+                          </select>
+                      </div>
+                      <div class="col-sm-4 text-sm-end">
+                          <span class="pill-total">Total: <b id="filteredTotal">₹0</b></span>
+                      </div>
+                  </div>
+              </div>
+
+              <div class="glass-card table-card">
+                  <div class="table-responsive">
+                      <table class="table fin-table" id="expenseTable">
+                          <thead>
+                              <tr>
+                                  <th>Category</th>
+                                  <th>Description</th>
+                                  <th>Date</th>
+                                  <th class="text-end">Amount</th>
+                                  <th class="text-end">Actions</th>
+                              </tr>
+                          </thead>
+                          <tbody id="expenseTableBody"></tbody>
+                      </table>
+                  </div>
+                  <div id="expenseEmptyState" class="empty-state d-none">
+                      <i class="bi bi-receipt-cutoff"></i>
+                      <h4>No expenses yet</h4>
+                      <p>Log your first expense to start tracking where your money goes.</p>
+                      <button class="btn btn-primary-glow" id="emptyStateAddBtn"><i class="bi bi-plus-lg"></i> Add expense</button>
+                  </div>
+              </div>
+          </section>
+          <section id="view-budget" class="view">
+            <div class="view-header">
+                <div>
+                    <p class="eyebrow">Plan</p>
+                    <h1>Budget Planner</h1>
+                    <p class="subtitle">
+                        Easily understand where your money goes every month.
+                    </p>
+                </div>
+            </div>
+            <div class="row g-4">
+                <!-- Essentials -->
+                <div class="col-lg-4">
+                    <div class="glass-card budget-card essentials">
+                        <div class="budget-icon">
+                            🏠
+                        </div>
+                        <h4>Essentials</h4>
+                        <p class="budget-small">
+                            Rent, groceries, transport, bills, healthcare
+                        </p>
+                        <div class="budget-info">
+                            <div>
+                                <small>Target</small>
+                                <h5 id="essentialTarget">₹0</h5>
+                            </div>
+                            <div>
+                                <small>Spent</small>
+                                <h5 id="essentialSpent">₹0</h5>
+                            </div>
+                        </div>
+                        <div class="progress budget-progress">
+                            <div id="essentialBar"
+                                class="progress-bar bg-danger"
+                                style="width:0%">
+                            </div>
+                        </div>
+                        <p id="essentialStatus" class="budget-status">
+                            On Track
+                        </p>
+                    </div>
+                </div>
+                <!-- Lifestyle -->
+                <div class="col-lg-4">
+                    <div class="glass-card budget-card lifestyle">
+                        <div class="budget-icon">
+                            🍕
+                        </div>
+                        <h4>Lifestyle</h4>
+                        <p class="budget-small">
+                            Dining, shopping, movies, entertainment
+                        </p>
+                        <div class="budget-info">
+                            <div>
+                                <small>Target</small>
+                                <h5 id="wantTarget">₹0</h5>
+                            </div>
+                            <div>
+                                <small>Spent</small>
+                                <h5 id="wantSpent">₹0</h5>
+                            </div>
+                        </div>
+                        <div class="progress budget-progress">
+                            <div id="wantBar"
+                                class="progress-bar bg-warning"
+                                style="width:0%">
+                            </div>
+                        </div>
+                        <p id="wantStatus" class="budget-status">
+                            On Track
+                        </p>
+                    </div>
+                </div>
+                <!-- Future -->
+                <div class="col-lg-4">
+                    <div class="glass-card budget-card future">
+                        <div class="budget-icon">
+                            💰
+                        </div>
+                        <h4>Future</h4>
+                        <p class="budget-small">
+                            Savings & Investments
+                        </p>
+                        <div class="budget-info">
+                            <div>
+                                <small>Goal</small>
+                                <h5 id="saveTarget">₹0</h5>
+                            </div>
+                            <div>
+                                <small>Saved</small>
+                                <h5 id="saveSpent">₹0</h5>
+                            </div>
+                        </div>
+                        <div class="progress budget-progress">
+                            <div id="saveBar"
+                                class="progress-bar bg-success"
+                                style="width:0%">
+                            </div>
+                        </div>
+                        <p id="saveStatus" class="budget-status">
+                            Keep Saving!
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="glass-card mt-4">
+                <h4>
+                    Budget Summary
+                </h4>
+                <p id="budgetSummary" class="mt-3">
+                    Your personalized budget summary will appear here.
+                </p>
+            </div>
+        </section>
+        <section id="view-goals" class="view">
+            <div class="view-header">
+                <div>
+                    <p class="eyebrow">Goals</p>
+                    <h1>Setting Goals</h1>
+                    <p class="subtitle">What you are working toward.</p>
+                </div>
+                <button class="btn btn-primary-glow" data-bs-toggle="modal" data-bs-target="#goalModal">
+                    <i class="bi bi-plus-lg"></i>Add Goal
+                </button>
+            </div>
+            <div class="row g-4 mt-3" id="goalContainer">
+            </div>
+         </section>          
+
+          <section id="view-advisor" class="view">
+              <div class="view-header">
+                  <div>
+                      <p class="eyebrow">Guidance</p>
+                      <h1>AI Financial Advisor</h1>
+                      <p class="subtitle">Personalized saving & investment suggestions, generated from your live financial profile.</p>
+                  </div>
+              </div>
+
+              <div class="row g-4">
+                  <div class="col-lg-8">
+                      <div class="glass-card advisor-card">
+                          <div id="advisorEmpty" class="advisor-empty">
+                              <div class="advisor-orb"><i class="bi bi-stars"></i></div>
+                              <h4>Ready when you are</h4>
+                              <p>Groq will look at your income, spending, savings rate, goals and risk level, then suggest concrete next steps.</p>
+                              <button class="btn btn-primary-glow btn-lg" id="getAdviceBtn"><i class="bi bi-stars"></i> Get my AI advice</button>
+                          </div>
+                          <div id="advisorLoading" class="advisor-loading d-none">
+                              <div class="pulse-loader"><span></span><span></span><span></span></div>
+                              <p>Analyzing your finances…</p>
+                          </div>
+                          <div id="advisorResult" class="advisor-result d-none"></div>
+                          <div id="advisorError" class="advisor-error d-none"></div>
+                      </div>
+                  </div>
+                  <div class="col-lg-4">
+                      <div class="glass-card">
+                          <p class="card-eyebrow">Snapshot sent to the AI</p>
+                          <ul class="snapshot-list" id="advisorSnapshot"></ul>
+                          <button class="btn btn-ghost w-100 mt-2" id="getAdviceAgainBtn"><i class="bi bi-arrow-repeat"></i> Refresh advice</button>
+                      </div>
+                  </div>
+              </div>
+          </section>
+
+          <section id="view-settings" class="view">
+              <div class="view-header">
+                  <div>
+                      <p class="eyebrow">You</p>
+                      <h1>Profile & Settings</h1>
+                      <p class="subtitle">Update your details — your dashboard recalculates instantly.</p>
+                  </div>
+              </div>
+
+              <div class="row g-4">
+                  <div class="col-lg-7">
+                      <div class="glass-card">
+                          <p class="card-eyebrow">Your profile</p>
+                          <form id="settingsForm">
+                              <div class="row g-3">
+                                  <div class="col-sm-6">
+                                      <label class="form-label">Name</label>
+                                      <input type="text" class="form-control glass-input" id="set-name" required>
+                                  </div>
+                                  <div class="col-sm-6">
+                                      <label class="form-label">Age group</label>
+                                      <select class="form-select glass-input" id="set-age" required>
+                                          <option value="18-24">18 – 24</option>
+                                          <option value="25-34">25 – 34</option>
+                                          <option value="35-44">35 – 44</option>
+                                          <option value="45-54">45 – 54</option>
+                                          <option value="55+">55+</option>
+                                      </select>
+                                  </div>
+                                  <div class="col-sm-6">
+                                      <label class="form-label">Marital status</label>
+                                      <select class="form-select glass-input" id="set-marital" required>
+                                          <option value="unmarried">Unmarried</option>
+                                          <option value="married">Married</option>
+                                      </select>
+                                  </div>
+                                  <div class="col-sm-6">
+                                      <label class="form-label">Occupation</label>
+                                      <select class="form-select glass-input" id="set-occupation" required>
+                                          <option value="salaried">Salaried employee</option>
+                                          <option value="self-employed">Self-employed / freelancer</option>
+                                          <option value="business">Business owner</option>
+                                          <option value="student">Student</option>
+                                          <option value="retired">Retired</option>
+                                          <option value="unemployed">Currently between jobs</option>
+                                      </select>
+                                  </div>
+                                  <div class="col-sm-6">
+                                      <label class="form-label">Dependents</label>
+                                      <input type="number" min="0" max="15" class="form-control glass-input" id="set-dependents" required>
+                                  </div>
+                                  <div class="col-sm-6">
+                                      <label class="form-label">Monthly income (₹)</label>
+                                      <input type="number" min="0" class="form-control glass-input" id="set-income" required>
+                                  </div>
+                                  <div class="col-sm-6">
+                                      <label class="form-label">Financial goal</label>
+                                      <select class="form-select glass-input" id="set-goal" required>
+                                          <option value="emergency-fund">Build an emergency fund</option>
+                                          <option value="debt-free">Become debt-free</option>
+                                          <option value="home">Buy a home</option>
+                                          <option value="retirement">Retire comfortably</option>
+                                          <option value="wealth">Grow long-term wealth</option>
+                                          <option value="travel">Save for travel / lifestyle</option>
+                                      </select>
+                                  </div>
+                                  <div class="col-sm-6">
+                                      <label class="form-label">Risk level</label>
+                                      <select class="form-select glass-input" id="set-risk" required>
+                                          <option value="low">Low</option>
+                                          <option value="medium">Medium</option>
+                                          <option value="high">High</option>
+                                      </select>
+                                  </div>
+                              </div>
+                              <button type="submit" class="btn btn-primary-glow mt-4"><i class="bi bi-check2"></i> Save changes</button>
+                              <span class="save-confirm d-none" id="settingsSaved"><i class="bi bi-check-circle-fill"></i> Saved</span>
+                          </form>
+                      </div>
+                  </div>
+
+                  <div class="col-lg-5">
+
+                      <div class="glass-card mt-4">
+                          <p class="card-eyebrow">Danger zone</p>
+                          <p class="rationale-text">This clears everything — profile, expenses, and your saved API key — from this browser.</p>
+                          <button class="btn btn-danger-glow" id="resetAllBtn"><i class="bi bi-trash3"></i> Reset all data</button>
+                      </div>
+                  </div>
+              </div>
+          </section>
+
+      </main>
+  </div>
+
+  <div class="modal fade" id="expenseModal">
+      <div class="modal-dialog modal-dialog-centered">
+          <div class="modal-content glass-modal">
+              <div class="modal-header">
+                  <h5 class="modal-title" id="expenseModalTitle">Add expense</h5>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+              </div>
+              <div class="modal-body">
+                  <form id="expenseForm">
+                      <input type="hidden" id="expenseId">
+                      <div class="mb-3">
+                          <label class="form-label">Category</label>
+                          <select class="form-select glass-input" id="expenseCategory" required>
+                              <option value="Housing">🏠 Housing</option>
+                              <option value="Food">🍔 Food & Groceries</option>
+                              <option value="Transportation">🚗 Transportation</option>
+                              <option value="Utilities">💡 Utilities</option>
+                              <option value="Healthcare">🩺 Healthcare</option>
+                              <option value="Entertainment">🎬 Entertainment</option>
+                              <option value="Shopping">🛍️ Shopping</option>
+                              <option value="Education">🎓 Education</option>
+                              <option value="Other">📦 Other</option>
+                          </select>
+                      </div>
+                      <div class="mb-3">
+                          <label class="form-label">Description</label>
+                          <input type="text" class="form-control glass-input" id="expenseDesc" placeholder="e.g. Grocery run at BigBasket" required>
+                      </div>
+                      <div class="row g-3">
+                          <div class="col-sm-6">
+                              <label class="form-label">Amount (₹)</label>
+                              <input type="number" min="0" step="0.01" class="form-control glass-input" id="expenseAmount" required>
+                          </div>
+                          <div class="col-sm-6">
+                              <label class="form-label">Date</label>
+                              <input type="date" class="form-control glass-input" id="expenseDate" required>
+                          </div>
+                      </div>
+                  </form>
+              </div>
+              <div class="modal-footer">
+                  <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Cancel</button>
+                  <button type="button" class="btn btn-primary-glow" id="saveExpenseBtn"><i class="bi bi-check2"></i> Save expense</button>
+              </div>
+          </div>
+      </div>
+  </div>
+
+
+  <div class="modal fade" id="goalModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content glass-modal">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-flag-fill"></i>New Goal</h5>
+                <button class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <label class="form-label"> Goal Name</label>
+                <input class="form-control glass-input" id="goalName" placeholder="Example: Bali Trip">
+                <label class="form-label mt-3">Target Amount</label>
+                <input type="number" class="form-control glass-input"  id="goalTarget">
+                <label class="form-label mt-3">Already Saved</label>
+                <input type="number" class="form-control glass-input" id="goalSaved" value="0">
+                <label class="form-label mt-3">Target Date</label>
+                <input type="date" class="form-control glass-input"  id="goalDate">
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" data-bs-dismiss="modal"> Cancel</button>
+                <button class="btn btn-primary-glow" id="saveGoal">Create Goal</button>
+            </div>
+        </div>
+
+    </div>
+   </div>
+
+    <div class="modal fade" id="moneyModal">
+        <div class="modal-dialog">
+            <div class="modal-content glass-modal">
+                <div class="modal-header">
+                    <h5>Add Money</h5>
+                </div>
+                <div class="modal-body">
+                    <input type="number" id="contributionAmount" class="form-control" placeholder="Enter amount">
+                    <input type="hidden" id="selectedGoalId">
+                </div>
+                <div class="modal-footer">
+                    <button id="saveContribution" class="btn btn-primary">Save</button>
+                </div>
+            </div>
+        </div>
+    </div>
+  <div class="toast-container position-fixed bottom-0 end-0 p-3">
+      <div id="appToast" class="toast glass-toast" role="alert">
+          <div class="toast-body">
+              <i class="bi bi-check-circle-fill me-2"></i><span id="appToastMsg">Done</span>
+          </div>
+      </div>
+  </div>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<script src="../scripts/dashboard.js"></script>
+</body>
+</html>

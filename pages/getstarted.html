@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinTrack — Your Money, Understood</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="../styles/getstarted.css">
+</head>
+<body>
+    <div class="video-background">
+        <video autoplay loop muted playsinline class="bg-video">
+            <source src="../assets/A_detailed_cinematic_tracking.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+        </video>
+        <div class="video-overlay"></div>
+    </div>
+    <div id="onboarding-screen" class="onboarding-screen">
+        <div class="onboarding-wrap">
+            <div class="onboarding-brand">
+                <div class="brand-mark"><i class="bi bi-graph-up-arrow"></i></div>
+                <h1>FinTrack</h1>
+                <p>Tell us about yourself so your dashboard, budget, and advice fit <em>your</em> life — not a generic template.</p>
+            </div>
+
+            <div class="glass-card onboarding-card">
+                <div class="onboarding-progress">
+                    <div class="progress-track"><div id="onboardingBar" class="progress-fill"></div></div>
+                    <span id="onboardingStepLabel">Step 1 of 3</span>
+                </div>
+
+                <form id="onboardingForm" novalidate>
+                    <div class="onboarding-step active" data-step="1">
+                        <h2 class="step-title">The basics</h2>
+                        <div class="mb-3">
+                            <label class="form-label" for="ob-name">Your name</label>
+                            <input type="text" class="form-control glass-input" id="ob-name" placeholder="e.g. Aria Chen" required>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-sm-6">
+                                <label class="form-label" for="ob-age">Age group</label>
+                                <select class="form-select glass-input" id="ob-age" required>
+                                    <option value="" disabled selected>Choose one</option>
+                                    <option value="18-24">18 – 24</option>
+                                    <option value="25-34">25 – 34</option>
+                                    <option value="35-44">35 – 44</option>
+                                    <option value="45-54">45 – 54</option>
+                                    <option value="55+">55+</option>
+                                </select>
+                            </div>
+                            <div class="col-sm-6">
+                                <label class="form-label" for="ob-marital">Marital status</label>
+                                <select class="form-select glass-input" id="ob-marital" required>
+                                    <option value="" disabled selected>Choose one</option>
+                                    <option value="unmarried">Unmarried</option>
+                                    <option value="married">Married</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="onboarding-step" data-step="2">
+                        <h2 class="step-title">Work & household</h2>
+                        <div class="mb-3">
+                            <label class="form-label" for="ob-occupation">Occupation</label>
+                            <select class="form-select glass-input" id="ob-occupation" required>
+                            <option value="" disabled selected>Choose one</option>
+                            <option value="salaried">Salaried employee</option>
+                            <option value="self-employed">Self-employed / freelancer</option>
+                            <option value="business">Business owner</option>
+                            <option value="student">Student</option>
+                            <option value="retired">Retired</option>
+                            <option value="unemployed">Currently between jobs</option>
+                            </select>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-sm-6">
+                            <label class="form-label" for="ob-dependents">Dependents</label>
+                            <input type="number" min="0" max="15" class="form-control glass-input" id="ob-dependents" placeholder="0" required>
+                            </div>
+                            <div class="col-sm-6">
+                            <label class="form-label" for="ob-income">Monthly income (₹)</label>
+                            <input type="number" min="0" class="form-control glass-input" id="ob-income" placeholder="e.g. 60000" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="onboarding-step" data-step="3">
+                        <h2 class="step-title">Goals & risk appetite</h2>
+                        <div class="mb-3">
+                            <label class="form-label" for="ob-goal">Primary financial goal</label>
+                            <select class="form-select glass-input" id="ob-goal" required>
+                            <option value="" disabled selected>Choose one</option>
+                            <option value="emergency-fund">Build an emergency fund</option>
+                            <option value="debt-free">Become debt-free</option>
+                            <option value="home">Buy a home</option>
+                            <option value="retirement">Retire comfortably</option>
+                            <option value="wealth">Grow long-term wealth</option>
+                            <option value="travel">Save for travel / lifestyle</option>
+                            </select>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label">Investment risk level</label>
+                            <div class="risk-picker" id="ob-risk">
+                            <button type="button" class="risk-option" data-risk="low"><i class="bi bi-shield-check"></i><span>Low</span><small>Play it safe</small></button>
+                            <button type="button" class="risk-option" data-risk="medium"><i class="bi bi-bar-chart"></i><span>Medium</span><small>Balanced</small></button>
+                            <button type="button" class="risk-option" data-risk="high"><i class="bi bi-rocket-takeoff"></i><span>High</span><small>Chase growth</small></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="onboarding-nav">
+                        <button type="button" id="obBack" class="btn btn-ghost" style="visibility:hidden;"><i class="bi bi-arrow-left"></i> Back</button>
+                        <button type="button" id="obNext" class="btn btn-primary-glow">Continue <i class="bi bi-arrow-right"></i></button>
+                        <button type="submit" id="obSubmit" class="btn btn-primary-glow d-none">Enter my dashboard <i class="bi bi-check2"></i></button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+    <script src="../scripts/getstarted.js"></script>
+    
+</body>
+</html>

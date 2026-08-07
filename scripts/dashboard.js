@@ -52,7 +52,6 @@ $(function () {
     localStorage.setItem(STORAGE_KEYS.theme, theme);
     
     const isDark = (theme === 'dark');
-    // $('#themeToggle i.bi-moon-stars-fill, #themeToggleMobile.bi-moon-stars-fill').toggleClass('active', isDark);
   }
 
   applyTheme(localStorage.getItem(STORAGE_KEYS.theme) || 'dark');
@@ -69,13 +68,6 @@ $(function () {
     return total;
   }
 
-  // function getCurrentMonthExpenses() {
-  //   const now = new Date();
-  //   return expenses.filter(expense => {
-  //     const expenseDate = new Date(expense.date);
-  //     return expenseDate.getMonth() === now.getMonth() && expenseDate.getFullYear() === now.getFullYear();
-  //   });
-  // }
   function getCurrentMonthExpenses() {
     return expenses.filter(expense=>{
         const expenseDate = new Date(expense.date);
@@ -151,12 +143,10 @@ $(function () {
     const monthExp = getCurrentMonthExpenses();
     const totalExpense = getTotalExpenses(monthExp);
     const income = profile.income;
-    // Calculate money already allocated to goals
     const goalAllocated = goals.reduce(
         (total, goal) => total + Number(goal.saved || 0),
         0
     );
-    // Remaining savings after expenses and goals
     const savings = Math.max(
         0,
         income - totalExpense - goalAllocated
@@ -413,12 +403,6 @@ Keep each bullet under 20 words specific to this Indian Rupee profile.`;
       $('#advisorRetryBtn').on('click', requestAdvice);
     }
   }
-
-  if (!profile) {
-    profile = { name: 'Friend', age: '25-34', marital: 'unmarried', occupation: 'salaried', dependents: 0, income: 50000, goal: 'emergency-fund', risk: 'medium' };
-    saveProfile();
-  }
-
   function initApp() {
     $('#set-name').val(profile.name);
     $('#set-age').val(profile.age);

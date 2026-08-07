@@ -176,9 +176,9 @@ $(function () {
     const circumference = 527.79;
     const offset = circumference * (1 - health.score / 100);
     
-    let color = 'var(--expense)';
-    if (health.score >= 70) color = 'var(--income)';
-    else if (health.score >= 40) color = 'var(--warn)';
+    let color = '#FB7185';
+    if (health.score >= 70) color = '#10B981';
+    else if (health.score >= 40) color = '#F59E0B';
 
     $('#healthArc').css({ 'stroke-dashoffset': offset, 'stroke': color });
     $('#healthScoreNum').text(health.score);
@@ -673,6 +673,78 @@ document.getElementById('moneyModal')
     selectedMonth=new Date( year, month-1,1);
     renderAllViews();
   });
+  $("#sendChatBtn").on("click",sendChat);
+  $("#chatInput").on("keypress",function(e){
+    if(e.which === 13){
+      sendChat();
+    }
+  });
+  async function sendChat(){
+    const question=$("#chatInput").val().trim();
+    if(!question){
+      return;
+    }
+    $("#chatInput").val("");
+    $("#chatMessages").empty();
+    $("#chatMessages").append(`
+      <div class="user-message">
+        <div>${question}</div>
+      </div>`);
+
+      const monthExp=getCurrentMonthExpenses();
+      const totalExpense=getTotalExpenses(monthExp);
+      const split=computeBudgetSplit();
+      const goalSaved=goals.reduce((sum,g)=>sum+g.saved,0);
+      const savings=Math.max( 0, profile.income-totalExpense-goalSaved );
+      const prompt=`
+        You are an expert Indian financial advisor.
+        User Information
+        Name: ${profile.name}
+        Income: ₹${profile.income}
+        Current Month Expenses: ₹${totalExpense}
+        Current Savings: ₹${savings}
+        Financial Goal: ${profile.goal}
+        Risk Profile: ${profile.risk}
+        Budget Recommendation
+        Needs: ${split.needs}%
+        Wants: ${split.wants}%
+        Savings: ${split.save}%
+        User Question:
+        ${question}
+        Answer using only this financial information.Keep the answer practical and concise.
+        `;
+        const res=await fetch(
+        "https://api.groq.com/openai/v1/chat/completions",
+        {
+            method:"POST",
+            headers:{
+                "Content-Type":"application/json",
+                "Authorization":`Bearer ${API_KEY}`
+            },
+            body:JSON.stringify({
+                model:"llama-3.3-70b-versatile",
+                messages:[
+                    {
+                        role:"user",
+                        content:prompt
+                    }
+                ],
+                temperature:0.7
+            })
+        });
+        const data=await res.json();
+        const answer=data.choices[0].message.content;
+
+        $("#chatMessages").append(`
+            <div class="ai-message">
+                <div>${answer}</div>
+            </div>
+        `);
+
+        $("#chatMessages").scrollTop(
+          $("#chatMessages")[0].scrollHeight
+        );
+  }
 
   initApp();
 });

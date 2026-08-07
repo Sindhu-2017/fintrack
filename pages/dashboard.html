@@ -4,13 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FinTrack AI — Your Money, Understood</title>
-
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-
     <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css">
-
     <link rel="stylesheet" href="../styles/dashboard.css">
 </head>
 <body>
@@ -339,6 +336,17 @@
                           </div>
                           <div id="advisorResult" class="advisor-result d-none"></div>
                           <div id="advisorError" class="advisor-error d-none"></div>
+                      </div>
+                      <div class="glass-card chat-card mt-4">
+                        <div id="chatMessages" class="chat-messages">
+                            <div class="ai-message">
+                                👋 Hello! Ask me anything about your finances.
+                            </div>
+                        </div>
+                        <div class="input-group mt-3">
+                            <input type="text" id="chatInput" class="form-control" placeholder="Ask a financial question...">
+                            <button id="sendChatBtn" class="btn btn-primary-glow"><i class="bi bi-send-fill"></i></button>
+                        </div>
                       </div>
                   </div>
                   <div class="col-lg-4">

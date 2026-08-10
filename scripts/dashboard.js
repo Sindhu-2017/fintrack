@@ -726,7 +726,7 @@ document.getElementById('moneyModal')
       return;
     }
     $("#chatInput").val("");
-    $("#chatMessages").empty();
+    // $("#chatMessages").empty();
     $("#chatMessages").append(`
       <div class="user-message">
         <div>${question}</div>

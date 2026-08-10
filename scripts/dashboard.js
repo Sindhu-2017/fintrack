@@ -507,8 +507,17 @@ document.getElementById('moneyModal')
     openExpenseModal($(this).data('id')); 
   });
   
-  $('#expenseTableBody').on('click', '.del-btn', function () {
-    if (confirm('Delete this expense? This cannot be undone.')) {
+  $('#expenseTableBody').on('click', '.del-btn', async function () {
+    const result =await Swal.fire({
+        title: "Delete?",
+        text: "Delete this expense? This cannot be undone",
+        icon: "question",
+        showCancelButton: true,
+        confirmButtonColor: "#28a745",
+        cancelButtonColor: "#6c757d",
+        confirmButtonText: "Yes, delete it!"
+    });
+    if (result.isConfirmed) {
       const idToDelete = $(this).data('id');
       expenses = expenses.filter(e => e.id !== idToDelete);
       saveExpenses();
@@ -634,8 +643,17 @@ document.getElementById('moneyModal')
     `);
     });
   }
-  $("#goalContainer").on("click", ".deleteGoalBtn", function() {
-    if (confirm('Are you sure you want to delete this goal?')) {
+  $("#goalContainer").on("click", ".deleteGoalBtn",async function() {
+    const result=await Swal.fire({
+      icon:"question",
+      title:"Delete?",
+      text:"Are you sure you want to delete this goal?",
+      showCancelButton:true,
+      confirmButtonColor: "#28a745",
+      cancelButtonColor: "#6c757d",
+      confirmButtonText:"Yes,Delete it.."
+    })
+    if (result.isConfirmed) {
       const idToDelete = $(this).data("id");
       goals = goals.filter(g => g.id !== idToDelete);
       saveGoals();

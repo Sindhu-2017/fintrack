@@ -547,39 +547,51 @@ document.getElementById('moneyModal')
   });
 
   $('#getAdviceBtn, #getAdviceAgainBtn').on('click', requestAdvice);
-  $('#saveGoal').on('click',function(){
+  $('#saveGoal').off('click').on('click', function() {
+    const id = $('#goalId').val();
     const name = $('#goalName').val().trim();
     const target = Number($('#goalTarget').val());
     const saved = Number($('#goalSaved').val());
     const date = $('#goalDate').val();
-    if(!name || target<=0 || !date)
-    {
+
+    if (!name || target <= 0 || !date) {
         showToast("Fill all goal details");
         return;
     }
-    goals.push({id:'goal_'+Date.now(),name:name,target:target,saved:saved,date:date });
+
+    if (id) {
+        const item = goals.find(g => g.id === id);
+        item.name = name;
+        item.target = target;
+        item.saved = saved;
+        item.date = date;
+        showToast("Goal updated 🎯");
+    } else {
+        goals.push({ id: 'goal_' + Date.now(), name: name, target: target, saved: saved, date: date });
+        showToast("Goal created 🎯");
+    }
+
     saveGoals();
     goalModal.hide();
-    renderGoals();
-    showToast("Goal created 🎯");
+    renderAllViews(); 
   });
-  function renderGoals(){
-    const container=$("#goalContainer");
+  function renderGoals() {
+    const container = $("#goalContainer");
     container.empty();
-    if(goals.length===0)
-    {
-    container.html(`
+    if (goals.length === 0) {
+      container.html(`
       <div class="glass-card text-center">
         <h4>No Goals Added</h4>
         <p>Create your first financial goal</p>
       </div>
     `);
-    return;
+      return;
     }
-    goals.forEach(goal=>{
-    let progress = (goal.saved / goal.target)*100;
-    progress=Math.min(progress,100);
-    container.append(`
+    
+    goals.forEach(goal => {
+      let progress = (goal.saved / goal.target) * 100;
+      progress = Math.min(progress, 100);
+      container.append(`
     <div class="col-lg-4">
         <div class="glass-card">
           <h4> 🎯 ${goal.name} </h4>
@@ -592,30 +604,73 @@ document.getElementById('moneyModal')
           </div>
           <p>${Math.round(progress)}% completed</p>
           <small> Target Date: ${goal.date}</small>
-          ${
-          progress >= 100
-          ?
-          `
-          <div class="alert alert-success mt-3 text-center mb-0">
-              🎉 Goal Achieved!
+          
+          <div class="mt-3">
+              ${
+                progress >= 100
+                  ? `
+                  <div class="alert alert-success text-center mb-2">
+                      🎉 Goal Achieved!
+                  </div>
+                  <button class="btn btn-success" disabled>
+                      <i class="bi bi-check-circle-fill"></i> Completed
+                  </button>
+                  `
+                  : `
+                  <button class="btn btn-success addMoneyBtn" data-id="${goal.id}">
+                      <i class="bi bi-plus-circle"></i> Add Money
+                  </button>
+                  `
+              }
+              <button class="btn btn-danger ms-2 deleteGoalBtn" data-id="${goal.id}" title="Delete Goal">
+                  <i class="bi bi-trash-fill"></i>
+              </button>
+              <button class="btn btn-primary ms-2 editGoalBtn" data-id="${goal.id}" title="Edit Goal">
+                  <i class="bi bi-pencil-fill"></i>
+              </button>
           </div>
-
-          <button class="btn btn-success mt-2" disabled>
-              <i class="bi bi-check-circle-fill"></i> Goal Completed
-          </button>
-          `
-          :
-          `
-          <button class="btn btn-success mt-3 addMoneyBtn" data-id="${goal.id}">
-              <i class="bi bi-plus-circle"></i> Add Money
-          </button>
-          `
-          }
         </div>
     </div>
     `);
     });
   }
+  $("#goalContainer").on("click", ".deleteGoalBtn", function() {
+    if (confirm('Are you sure you want to delete this goal?')) {
+      const idToDelete = $(this).data("id");
+      goals = goals.filter(g => g.id !== idToDelete);
+      saveGoals();
+      renderGoals();
+      renderAllViews(); 
+      
+      showToast("Goal deleted 🗑️");
+    }
+  });
+  function openGoalModal(goalId = null) {
+    if ($('#goalId').length === 0) {
+      $('#goalModal .modal-body').append('<input type="hidden" id="goalId">');
+    }
+
+    if (goalId) {
+      const item = goals.find(g => g.id === goalId);
+      $('#goalId').val(item.id);
+      $('#goalName').val(item.name);
+      $('#goalTarget').val(item.target);
+      $('#goalSaved').val(item.saved);
+      $('#goalDate').val(item.date);
+    } else {
+      $('#goalId').val('');
+      $('#goalName').val('');
+      $('#goalTarget').val('');
+      $('#goalSaved').val('');
+      $('#goalDate').val(new Date().toISOString().split("T")[0]);
+    }
+    
+    goalModal.show();
+  }
+  $("#goalContainer").on("click", ".editGoalBtn", function() {
+    const idToEdit = $(this).data("id");
+    openGoalModal(idToEdit);
+  });
 
   $("#saveContribution").on("click", function () {
       let id = $("#selectedGoalId").val();
@@ -646,6 +701,8 @@ document.getElementById('moneyModal')
     moneyModal.show();
   });
 
+  const gdate=new Date();
+  $(goalDate).attr("min",gdate.toISOString().split("T")[0]);
   const today = new Date();
   $("#monthPicker").val(
   `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}`
